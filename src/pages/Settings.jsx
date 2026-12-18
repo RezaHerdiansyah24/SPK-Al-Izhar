@@ -1,156 +1,81 @@
 import { useState, useEffect } from 'react';
-import { Settings as SettingsIcon, Wifi, WifiOff, Save, RotateCcw, ExternalLink } from 'lucide-react';
-import { getBaseUrl } from '../services/api';
-import toast from 'react-hot-toast';
+import { Settings as SettingsIcon, Wifi, WifiOff, Database } from 'lucide-react';
+import { supabase } from '../services/supabase';
+import { useData } from '../context/DataContext';
 
 export default function Settings() {
-  const [apiUrl, setApiUrl]       = useState('');
-  const [status, setStatus]       = useState(null); // null | 'checking' | 'ok' | 'error'
-  const [savedUrl, setSavedUrl]   = useState('');
+  const { apiOnline, kriteria, calonSiswa } = useData();
+  const [dbStatus, setDbStatus] = useState(null); // null | 'checking' | 'ok' | 'error'
 
   useEffect(() => {
-    const current = getBaseUrl();
-    setApiUrl(current);
-    setSavedUrl(current);
+    checkDb();
   }, []);
 
-  const checkConnection = async (urlToCheck) => {
-    setStatus('checking');
+  const checkDb = async () => {
+    setDbStatus('checking');
     try {
-      const res = await fetch(`${urlToCheck}/health`, { signal: AbortSignal.timeout(5000) });
-      const data = await res.json();
-      if (data.success) {
-        setStatus('ok');
-        return true;
-      }
-      setStatus('error');
-      return false;
+      const { error } = await supabase.from('tb_kriteria').select('id').limit(1);
+      setDbStatus(error ? 'error' : 'ok');
     } catch {
-      setStatus('error');
-      return false;
+      setDbStatus('error');
     }
-  };
-
-  const handleSave = async () => {
-    const trimmed = apiUrl.trim().replace(/\/$/, ''); // hapus trailing slash
-    if (!trimmed) {
-      toast.error('URL tidak boleh kosong');
-      return;
-    }
-    const ok = await checkConnection(trimmed);
-    if (ok) {
-      localStorage.setItem('spk_api_url', trimmed);
-      setSavedUrl(trimmed);
-      toast.success('URL API berhasil disimpan! Halaman akan dimuat ulang...');
-      setTimeout(() => window.location.reload(), 1200);
-    } else {
-      toast.error('Tidak bisa terhubung ke URL tersebut. Periksa kembali URL ngrok kamu.');
-    }
-  };
-
-  const handleReset = () => {
-    localStorage.removeItem('spk_api_url');
-    const def = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
-    setApiUrl(def);
-    setSavedUrl(def);
-    setStatus(null);
-    toast.success('URL API direset ke default');
   };
 
   const statusInfo = {
-    checking: { color: '#f59e0b', icon: <span className="spinner" style={{ width: 14, height: 14, borderWidth: 2, display: 'inline-block' }} />, text: 'Memeriksa koneksi...' },
-    ok:       { color: '#10b981', icon: <Wifi size={14} />,    text: 'Terhubung' },
-    error:    { color: '#ef4444', icon: <WifiOff size={14} />, text: 'Tidak bisa terhubung' },
+    checking: { color: '#f59e0b', text: 'Memeriksa...' },
+    ok:       { color: '#10b981', text: 'Terhubung ke Supabase' },
+    error:    { color: '#ef4444', text: 'Tidak bisa terhubung' },
   };
 
   return (
     <div style={{ maxWidth: '640px' }}>
       <div className="card">
         <div className="card-header">
-          <h3><SettingsIcon size={16} /> Pengaturan Koneksi API</h3>
+          <h3><SettingsIcon size={16} /> Informasi Sistem</h3>
         </div>
-        <div className="card-body" style={{ padding: '24px' }}>
+        <div className="card-body" style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
 
-          {/* Info box */}
+          {/* Status koneksi */}
           <div style={{
-            background: '#eff6ff', border: '1px solid #bfdbfe',
-            borderRadius: '8px', padding: '12px 16px',
-            fontSize: '13px', color: '#1e40af', marginBottom: '24px', lineHeight: '1.6'
+            display: 'flex', alignItems: 'center', gap: '12px',
+            padding: '14px 16px', borderRadius: '10px',
+            background: dbStatus === 'ok' ? '#d1fae5' : dbStatus === 'error' ? '#fee2e2' : '#fef3c7',
+            border: `1px solid ${dbStatus === 'ok' ? '#6ee7b7' : dbStatus === 'error' ? '#fca5a5' : '#fcd34d'}`,
           }}>
-            <strong>Cara pakai dengan ngrok:</strong><br />
-            Setiap kali ngrok dijalankan ulang, URL backend berubah. Paste URL ngrok backend
-            (contoh: <code style={{ background: '#dbeafe', padding: '1px 5px', borderRadius: '4px' }}>https://xxxx.ngrok-free.app/api</code>) ke kolom di bawah lalu klik Simpan.
-          </div>
-
-          <div className="form-group">
-            <label style={{ fontWeight: '600', fontSize: '13px' }}>URL Backend API</label>
-            <div style={{ display: 'flex', gap: '8px', marginTop: '6px' }}>
-              <input
-                type="text"
-                value={apiUrl}
-                onChange={e => { setApiUrl(e.target.value); setStatus(null); }}
-                placeholder="https://xxxx.ngrok-free.app/api"
-                style={{ flex: 1, fontFamily: 'monospace', fontSize: '13px' }}
-              />
-              <button
-                className="btn btn-secondary btn-sm"
-                onClick={() => checkConnection(apiUrl.trim())}
-                title="Test koneksi"
-                style={{ whiteSpace: 'nowrap' }}
-              >
-                Test
-              </button>
-            </div>
-
-            {/* Status indikator */}
-            {status && (
-              <div style={{
-                display: 'flex', alignItems: 'center', gap: '6px',
-                marginTop: '8px', fontSize: '12px',
-                color: statusInfo[status].color
-              }}>
-                {statusInfo[status].icon}
-                {statusInfo[status].text}
+            <Database size={20} color={dbStatus ? statusInfo[dbStatus].color : '#94a3b8'} />
+            <div>
+              <div style={{ fontWeight: '700', fontSize: '13.5px' }}>
+                {dbStatus ? statusInfo[dbStatus].text : 'Belum dicek'}
               </div>
-            )}
-
-            <div style={{ fontSize: '12px', color: '#94a3b8', marginTop: '6px' }}>
-              URL aktif saat ini: <code style={{ color: '#475569' }}>{savedUrl}</code>
+              <div style={{ fontSize: '12px', color: '#64748b', marginTop: '2px' }}>
+                Database: Supabase PostgreSQL
+              </div>
             </div>
-          </div>
-
-          <div style={{ display: 'flex', gap: '8px', marginTop: '20px' }}>
-            <button className="btn btn-primary" onClick={handleSave}>
-              <Save size={14} /> Simpan & Muat Ulang
-            </button>
-            <button className="btn btn-secondary" onClick={handleReset}>
-              <RotateCcw size={14} /> Reset ke Default
+            <button
+              className="btn btn-secondary btn-sm"
+              onClick={checkDb}
+              style={{ marginLeft: 'auto' }}
+            >
+              Cek Ulang
             </button>
           </div>
-        </div>
-      </div>
 
-      {/* Panduan ngrok */}
-      <div className="card" style={{ marginTop: '20px' }}>
-        <div className="card-header">
-          <h3><ExternalLink size={16} /> Panduan Mendapatkan URL ngrok</h3>
-        </div>
-        <div className="card-body" style={{ padding: '20px 24px' }}>
-          <ol style={{ fontSize: '13px', color: '#475569', lineHeight: '2', paddingLeft: '20px', margin: 0 }}>
-            <li>Jalankan backend: <code style={{ background: '#f1f5f9', padding: '1px 6px', borderRadius: '4px' }}>node index.js</code> di folder <code style={{ background: '#f1f5f9', padding: '1px 6px', borderRadius: '4px' }}>spk-api</code></li>
-            <li>Buka terminal baru, jalankan: <code style={{ background: '#f1f5f9', padding: '1px 6px', borderRadius: '4px' }}>ngrok http 5000</code></li>
-            <li>Lihat baris <strong>Forwarding</strong> di output ngrok, contoh:<br />
-              <code style={{ background: '#f1f5f9', padding: '2px 8px', borderRadius: '4px', display: 'inline-block', marginTop: '4px' }}>
-                https://abc123.ngrok-free.app → http://localhost:5000
-              </code>
-            </li>
-            <li>Copy URL tersebut, tambahkan <strong>/api</strong> di akhir:<br />
-              <code style={{ background: '#dbeafe', padding: '2px 8px', borderRadius: '4px', display: 'inline-block', marginTop: '4px', color: '#1e40af' }}>
-                https://abc123.ngrok-free.app/api
-              </code>
-            </li>
-            <li>Paste ke kolom di atas → klik <strong>Test</strong> → klik <strong>Simpan</strong></li>
-          </ol>
+          {/* Statistik data */}
+          {[
+            { label: 'Total Kriteria',    value: kriteria.length },
+            { label: 'Total Calon Siswa', value: calonSiswa.length },
+            { label: 'Status API',        value: apiOnline ? 'Online' : 'Offline (data dummy)' },
+          ].map(item => (
+            <div key={item.label} style={{
+              display: 'flex', justifyContent: 'space-between',
+              padding: '12px 16px', background: '#f8fafc',
+              borderRadius: '8px', fontSize: '13.5px'
+            }}>
+              <span style={{ color: '#64748b' }}>{item.label}</span>
+              <span style={{ fontWeight: '700' }}>{item.value}</span>
+            </div>
+          ))}
+
         </div>
       </div>
     </div>
