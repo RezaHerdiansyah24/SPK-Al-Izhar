@@ -809,7 +809,7 @@ input::placeholder { color: var(--text-muted); }
 
   /* Responsive layout fixes */
   .two-col-layout   { grid-template-columns: 1fr; }
-  .ttd-grid         { grid-template-columns: 1fr; gap: 12px; }
+  .ttd-grid         { gap: 12px; }
   .tab-bar          { gap: 6px; }
   .tab-bar .btn     { font-size: 12px; padding: 7px 10px; }
   .summary-bar-item { min-width: 120px; }
@@ -921,7 +921,6 @@ input::placeholder { color: var(--text-muted); }
    PRINT STYLES
    ============================================================ */
 @media print {
-  /* Tanda tangan — paksa sebaris */
   .ttd-grid {
     display: flex !important;
     flex-direction: row !important;
