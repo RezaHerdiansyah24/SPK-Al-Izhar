@@ -158,7 +158,7 @@ export default function Laporan() {
       </div>
 
       {/* Print Header */}
-      <div ref={printRef} style={{ background: 'white' }}>
+      <div ref={printRef} className="print-area" style={{ background: 'white' }}>
         {/* Header cetak */}
         <div style={{
           background: 'linear-gradient(135deg, #1e3a8a, #0f766e)',

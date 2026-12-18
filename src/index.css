@@ -729,10 +729,11 @@ input::placeholder { color: var(--text-muted); }
 
 /* Footer tanda tangan laporan */
 .ttd-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: flex-end;
   gap: 20px;
-  align-items: end;
 }
 
 /* Banner welcome dashboard */
@@ -914,4 +915,27 @@ input::placeholder { color: var(--text-muted); }
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
+}
+
+/* ============================================================
+   PRINT STYLES
+   ============================================================ */
+@media print {
+  /* Sembunyikan semua kecuali konten laporan */
+  body > * { display: none !important; }
+  #root > * { display: none !important; }
+  .print-area { display: block !important; }
+
+  /* Tanda tangan — paksa sebaris */
+  .ttd-grid {
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    align-items: flex-end !important;
+    gap: 20px !important;
+    width: 100% !important;
+  }
+  .ttd-grid > div {
+    flex: 1 !important;
+  }
 }
