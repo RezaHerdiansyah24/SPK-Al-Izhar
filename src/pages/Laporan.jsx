@@ -393,25 +393,25 @@ export default function Laporan() {
           }}>
             <div className="ttd-grid">
               {/* Kiri */}
-              <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minHeight: '110px' }}>
-                <div style={{ fontSize: '11px', fontWeight: '700', color: '#94a3b8' }}>MENGETAHUI</div>
+              <div>
+                <div style={{ fontSize: '11px', fontWeight: '700', color: '#94a3b8', marginBottom: '64px' }}>MENGETAHUI</div>
                 <div style={{ borderTop: '1.5px solid #1e293b', paddingTop: '6px', fontSize: '12px', fontWeight: '700' }}>
                   Kepala Sekolah
                 </div>
               </div>
               {/* Tengah */}
-              <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minHeight: '110px', textAlign: 'center' }}>
-                <div style={{ fontSize: '11px', fontWeight: '700', color: '#94a3b8' }}>
+              <div style={{ textAlign: 'center' }}>
+                <div style={{ fontSize: '11px', fontWeight: '700', color: '#94a3b8', marginBottom: '64px' }}>
                   Jakarta, {new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}
                 </div>
-                <div style={{ borderTop: '1.5px solid #1e293b', paddingTop: '6px', fontSize: '12px', fontWeight: '700', display: 'inline-block', width: '160px', margin: '0 auto' }}>
+                <div style={{ borderTop: '1.5px solid #1e293b', paddingTop: '6px', fontSize: '12px', fontWeight: '700' }}>
                   Ketua Panitia PSB
                 </div>
               </div>
               {/* Kanan */}
-              <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minHeight: '110px', textAlign: 'right' }}>
-                <div style={{ fontSize: '11px', fontWeight: '700', color: '#94a3b8' }}>DIVERIFIKASI</div>
-                <div style={{ borderTop: '1.5px solid #1e293b', paddingTop: '6px', fontSize: '12px', fontWeight: '700', display: 'inline-block', width: '160px', marginLeft: 'auto' }}>
+              <div style={{ textAlign: 'right' }}>
+                <div style={{ fontSize: '11px', fontWeight: '700', color: '#94a3b8', marginBottom: '64px' }}>DIVERIFIKASI</div>
+                <div style={{ borderTop: '1.5px solid #1e293b', paddingTop: '6px', fontSize: '12px', fontWeight: '700' }}>
                   Wakil Kepala Sekolah
                 </div>
               </div>
