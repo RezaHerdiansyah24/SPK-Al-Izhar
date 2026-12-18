@@ -6,12 +6,12 @@ import toast from 'react-hot-toast';
 const DataContext = createContext(null);
 
 export function DataProvider({ children }) {
-  const [kriteria,    setKriteria]    = useState([]);
-  const [calonSiswa,  setCalonSiswa]  = useState([]);
-  const [loading,     setLoading]     = useState(true);
-  const [apiOnline,   setApiOnline]   = useState(null); // null=belum cek, true, false
+  const [kriteria,   setKriteria]   = useState([]);
+  const [calonSiswa, setCalonSiswa] = useState([]);
+  const [loading,    setLoading]    = useState(true);
+  const [apiOnline,  setApiOnline]  = useState(null);
 
-  // ─── Load data: coba dari API dulu, fallback ke dummy ───
+  // ─── Load data dari Supabase, fallback ke dummy ───
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
@@ -22,9 +22,8 @@ export function DataProvider({ children }) {
       setKriteria(krRes.data);
       setCalonSiswa(csRes.data);
       setApiOnline(true);
-    } catch {
-      // API tidak bisa dihubungi → pakai data dummy
-      console.warn('API offline, menggunakan data dummy lokal');
+    } catch (err) {
+      console.warn('Supabase error, fallback ke dummy:', err.message);
       setKriteria(KRITERIA_DEFAULT);
       setCalonSiswa(CALON_SISWA_DEFAULT);
       setApiOnline(false);
@@ -37,61 +36,39 @@ export function DataProvider({ children }) {
 
   // ─── CRUD Calon Siswa ───
   const tambahSiswa = async (data) => {
-    if (apiOnline) {
-      const res = await calonSiswaAPI.create(data);
-      await loadData();
-      return res;
-    } else {
-      const newItem = { ...data, id: Date.now().toString() };
-      setCalonSiswa(prev => [...prev, newItem]);
-      return { success: true };
-    }
+    const res = await calonSiswaAPI.create(data);
+    await loadData();
+    return res;
   };
 
   const updateSiswa = async (id, data) => {
-    if (apiOnline) {
-      const res = await calonSiswaAPI.update(id, data);
-      await loadData();
-      return res;
-    } else {
-      setCalonSiswa(prev => prev.map(s => s.id === id ? { ...data, id } : s));
-      return { success: true };
-    }
+    const res = await calonSiswaAPI.update(id, data);
+    await loadData();
+    return res;
   };
 
   const hapusSiswa = async (id) => {
-    if (apiOnline) {
-      const res = await calonSiswaAPI.delete(id);
-      await loadData();
-      return res;
-    } else {
-      setCalonSiswa(prev => prev.filter(s => s.id !== id));
-      return { success: true };
-    }
+    const res = await calonSiswaAPI.delete(id);
+    await loadData();
+    return res;
   };
 
   // ─── Update kriteria ───
   const updateKriteria = async (id, data) => {
-    if (apiOnline) {
-      const res = await kriteriaAPI.update(id, data);
-      await loadData();
-      return res;
-    } else {
-      setKriteria(prev => prev.map(k => k.id === id ? { ...k, ...data } : k));
-      return { success: true };
-    }
+    const res = await kriteriaAPI.update(id, data);
+    await loadData();
+    return res;
   };
 
   // ─── Simpan hasil SAW ───
   const simpanHasil = async (hasilSAW, cutoff, kuota) => {
-    if (!apiOnline) return;
     try {
       const payload = {
         hasil: hasilSAW.map(s => ({
-          id_calon_siswa:   s.id,
-          nilai_vi:         s.Vi,
-          ranking:          s.ranking,
-          lulus:            s.lulus,
+          id_calon_siswa: s.id,
+          nilai_vi:       s.Vi,
+          ranking:        s.ranking,
+          lulus:          s.lulus,
         })),
         cutoff,
         kuota,
