@@ -921,11 +921,6 @@ input::placeholder { color: var(--text-muted); }
    PRINT STYLES
    ============================================================ */
 @media print {
-  /* Sembunyikan semua kecuali konten laporan */
-  body > * { display: none !important; }
-  #root > * { display: none !important; }
-  .print-area { display: block !important; }
-
   /* Tanda tangan — paksa sebaris */
   .ttd-grid {
     display: flex !important;
